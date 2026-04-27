@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { removeBackground } from '@imgly/background-removal';
-import { Upload, Image as ImageIcon, Loader2, Download, FolderUp, CheckCircle, XCircle, Globe, Utensils } from 'lucide-react';
+import { Upload, Image as ImageIcon, Loader2, Download, FolderUp, CheckCircle, XCircle, Globe, Utensils, Sun, Moon } from 'lucide-react';
 import JSZip from 'jszip';
 
 type BatchImage = {
@@ -95,6 +95,27 @@ export default function App() {
     if (lang === 'en') setLang('ua');
     else if (lang === 'ua') setLang('ru');
     else setLang('en');
+  };
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window !== 'undefined') {
+       if (localStorage.getItem('theme')) return localStorage.getItem('theme') as 'light' | 'dark';
+       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
 
   const [activeTab, setActiveTab] = useState<'single' | 'batch'>('single');
@@ -211,35 +232,42 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8 relative">
-      {/* Language Toggle */}
-      <div className="absolute top-4 right-4 sm:top-8 sm:right-8">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors duration-200">
+      {/* Controls: Language and Theme Toggle */}
+      <div className="absolute top-4 right-4 sm:top-8 sm:right-8 flex items-center space-x-2">
+        <button
+          onClick={toggleTheme}
+          className="flex items-center justify-center p-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors"
+          title="Toggle Theme"
+        >
+          {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+        </button>
         <button
           onClick={cycleLanguage}
-          className="flex items-center space-x-2 px-3 py-2 bg-white border border-gray-200 rounded-lg shadow-sm hover:bg-gray-50 transition-colors"
+          className="flex items-center space-x-2 px-3 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
         >
-          <Globe className="h-4 w-4 text-gray-500" />
-          <span className="text-sm font-medium text-gray-700">{lang.toUpperCase()}</span>
+          <Globe className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{lang.toUpperCase()}</span>
         </button>
       </div>
 
-      <div className="max-w-4xl w-full space-y-8 bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mt-8">
+      <div className="max-w-4xl w-full space-y-8 bg-white dark:bg-gray-900 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 mt-8 transition-colors duration-200">
         <div className="text-center">
-          <div className="mx-auto h-16 w-16 bg-red-50 text-red-600 rounded-2xl shadow-sm flex items-center justify-center mb-6">
+          <div className="mx-auto h-16 w-16 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-2xl shadow-sm flex items-center justify-center mb-6">
              <Utensils className="h-8 w-8" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">{t.title}</h1>
-          <p className="mt-4 text-gray-500 max-w-2xl mx-auto">{t.subtitle}</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">{t.title}</h1>
+          <p className="mt-4 text-gray-500 dark:text-gray-400 max-w-2xl mx-auto">{t.subtitle}</p>
         </div>
 
         {/* Tabs */}
-        <div className="flex justify-center space-x-4 border-b border-gray-200 pb-px">
+        <div className="flex justify-center space-x-4 border-b border-gray-200 dark:border-gray-800 pb-px">
           <button
             onClick={() => setActiveTab('single')}
             className={`py-2 px-4 text-sm font-medium border-b-2 outline-none transition-colors ${
               activeTab === 'single'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'border-blue-600 text-blue-600 dark:text-blue-500'
+                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700'
             }`}
           >
             {t.singlePhoto}
@@ -248,8 +276,8 @@ export default function App() {
             onClick={() => setActiveTab('batch')}
             className={`py-2 px-4 text-sm font-medium border-b-2 outline-none transition-colors ${
               activeTab === 'batch'
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                ? 'border-blue-600 text-blue-600 dark:text-blue-500'
+                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-700'
             }`}
           >
             {t.batchProcess}
@@ -260,14 +288,14 @@ export default function App() {
         {activeTab === 'single' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
             <div className="flex flex-col items-center space-y-4">
-              <h3 className="text-lg font-medium text-gray-700">{t.original}</h3>
-              <div className="w-full aspect-square bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden border-2 border-dashed border-gray-300 relative group">
+              <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">{t.original}</h3>
+              <div className="w-full aspect-square bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center overflow-hidden border-2 border-dashed border-gray-300 dark:border-gray-700 relative group transition-colors">
                 {imageSrc ? (
                   <img src={imageSrc} alt="Original" className="w-full h-full object-contain" />
                 ) : (
                   <div className="text-center p-4">
-                    <ImageIcon className="mx-auto h-12 w-12 text-gray-400" />
-                    <p className="mt-2 text-sm text-gray-500">{t.selectImage}</p>
+                    <ImageIcon className="mx-auto h-12 w-12 text-gray-400 dark:text-gray-500" />
+                    <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t.selectImage}</p>
                   </div>
                 )}
                 <input
@@ -281,7 +309,7 @@ export default function App() {
                 <button
                   onClick={processImage}
                   disabled={isProcessing}
-                  className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {isProcessing ? (
                     <>
@@ -296,13 +324,13 @@ export default function App() {
             </div>
 
             <div className="flex flex-col items-center space-y-4">
-              <h3 className="text-lg font-medium text-gray-700">{t.result}</h3>
-              <div className="w-full aspect-square bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden border border-gray-200" style={{ backgroundImage: 'repeating-conic-gradient(#f3f4f6 0% 25%, #fff 0% 50%)', backgroundSize: '20px 20px' }}>
+              <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300">{t.result}</h3>
+              <div className="w-full aspect-square bg-gray-100 dark:bg-gray-800 rounded-xl flex items-center justify-center overflow-hidden border border-gray-200 dark:border-gray-700 transition-colors" style={theme === 'dark' ? { backgroundImage: 'repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%)', backgroundSize: '20px 20px' } : { backgroundImage: 'repeating-conic-gradient(#f3f4f6 0% 25%, #fff 0% 50%)', backgroundSize: '20px 20px' }}>
                 {processedImage ? (
                   <img src={processedImage} alt="Processed" className="w-full h-full object-contain" />
                 ) : (
                   <div className="text-center p-4">
-                    <p className="text-sm text-gray-400">{t.resultHere}</p>
+                    <p className="text-sm text-gray-400 dark:text-gray-500">{t.resultHere}</p>
                   </div>
                 )}
               </div>
@@ -310,7 +338,7 @@ export default function App() {
                 <a
                   href={processedImage}
                   download="equipment-nobg.png"
-                  className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-blue-700 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 transition-colors"
                 >
                   <Download className="-ml-1 mr-2 h-5 w-5" />
                   {t.downloadPng}
@@ -323,10 +351,10 @@ export default function App() {
         {/* --- Batch Mode UI --- */}
         {activeTab === 'batch' && (
           <div className="mt-8 space-y-6">
-            <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center relative hover:bg-gray-50 transition-colors">
-              <FolderUp className="mx-auto h-12 w-12 text-blue-500" />
-              <p className="mt-4 text-sm font-medium text-gray-900">{t.selectFolderFiles}</p>
-              <p className="mt-1 text-xs text-gray-500">{t.supportedFormats}</p>
+            <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-8 text-center relative hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
+              <FolderUp className="mx-auto h-12 w-12 text-blue-500 dark:text-blue-400" />
+              <p className="mt-4 text-sm font-medium text-gray-900 dark:text-white">{t.selectFolderFiles}</p>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{t.supportedFormats}</p>
               <input
                 type="file"
                 multiple
@@ -340,17 +368,17 @@ export default function App() {
             </div>
 
             {batchImages.length > 0 && (
-              <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
+              <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-200 dark:border-gray-800 transition-colors">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="font-medium text-gray-900">{t.processQueue}</h3>
-                    <p className="text-xs text-gray-500">{t.totalFiles} {batchImages.length}</p>
+                    <h3 className="font-medium text-gray-900 dark:text-white">{t.processQueue}</h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{t.totalFiles} {batchImages.length}</p>
                   </div>
                   <div className="flex space-x-3">
                     <button
                       onClick={processBatch}
                       disabled={isBatchProcessing || batchImages.every(i => i.status === 'done' || i.status === 'error')}
-                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 focus:outline-none focus:ring-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       {isBatchProcessing ? (
                         <>
@@ -364,7 +392,7 @@ export default function App() {
                     {batchImages.some(i => i.status === 'done') && !isBatchProcessing && (
                       <button
                         onClick={downloadBatchZip}
-                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-blue-700 bg-blue-100 hover:bg-blue-200 focus:outline-none focus:ring-2"
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-blue-700 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 focus:outline-none focus:ring-2 transition-colors"
                       >
                         <Download className="-ml-1 mr-2 h-4 w-4" />
                         {t.downloadZip}
@@ -375,19 +403,19 @@ export default function App() {
 
                 <div className="max-h-96 overflow-y-auto space-y-2 pr-2">
                   {batchImages.map((img, idx) => (
-                    <div key={img.id} className="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border border-gray-100">
+                    <div key={img.id} className="flex items-center justify-between bg-white dark:bg-gray-900 p-3 rounded-lg shadow-sm border border-gray-100 dark:border-gray-800 transition-colors">
                       <div className="flex items-center space-x-4">
-                        <span className="text-xs text-gray-400 w-4">{idx + 1}.</span>
-                        <div className="h-10 w-10 bg-gray-100 rounded overflow-hidden">
+                        <span className="text-xs text-gray-400 dark:text-gray-500 w-4">{idx + 1}.</span>
+                        <div className="h-10 w-10 bg-gray-100 dark:bg-gray-800 rounded overflow-hidden">
                           <img src={img.originalUrl} alt="" className="h-full w-full object-cover" />
                         </div>
-                        <span className="text-sm font-medium text-gray-700 truncate w-48">{img.file.name}</span>
+                        <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate w-48">{img.file.name}</span>
                       </div>
                       <div>
-                        {img.status === 'pending' && <span className="text-xs text-gray-500">{t.pending}</span>}
-                        {img.status === 'processing' && <Loader2 className="animate-spin h-5 w-5 text-blue-500" />}
-                        {img.status === 'done' && <CheckCircle className="h-5 w-5 text-green-500" />}
-                        {img.status === 'error' && <XCircle className="h-5 w-5 text-red-500" />}
+                        {img.status === 'pending' && <span className="text-xs text-gray-500 dark:text-gray-400">{t.pending}</span>}
+                        {img.status === 'processing' && <Loader2 className="animate-spin h-5 w-5 text-blue-500 dark:text-blue-400" />}
+                        {img.status === 'done' && <CheckCircle className="h-5 w-5 text-green-500 dark:text-green-400" />}
+                        {img.status === 'error' && <XCircle className="h-5 w-5 text-red-500 dark:text-red-400" />}
                       </div>
                     </div>
                   ))}
